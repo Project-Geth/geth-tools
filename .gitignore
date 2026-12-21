@@ -1,0 +1,11 @@
+# Project Geth design docs stay in the local docs workspace, not in
+# published repos (owner direction 2026-12-20).
+docs/
+design/
+
+# OS and editor noise
+Thumbs.db
+Desktop.ini
+.vs/
+.idea/
+*.swp
