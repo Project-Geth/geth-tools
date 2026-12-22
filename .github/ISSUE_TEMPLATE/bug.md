@@ -12,7 +12,7 @@ labels: bug
 1. 
 
 **Game / tool versions:**
-- MEA build (EA / FitGirl / other):
+- MEA build (Steam / EA / other):
 - Patch level:
 - Mod version:
 - Save involved (auto/manual, slot): 
