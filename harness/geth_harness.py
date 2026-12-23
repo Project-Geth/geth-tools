@@ -223,22 +223,35 @@ def cmd_deploy(args):
 def cmd_boot(args):
     manifests, _ = load_manifests(Path(args.modules))
     stack, _, problems = resolve(manifests, args.disable or [])
-    exe = Path(args.game) / "Mass Effect Andromeda.exe"
+    exe = Path(args.game) / "MassEffectAndromeda.exe"
     if not args.apply:
         print("boot stub: %d module(s) resolved; %s" % (len(stack), exe))
         print("boot assertion (process alive past timeout, no crash log) "
               "lands with the first real deploy run")
         return 1 if problems else 0
     timeout = args.timeout
-    proc = subprocess.Popen([str(exe)], cwd=str(exe.parent))
-    try:
-        proc.wait(timeout=timeout)
-        print("boot FAIL: process exited before %ds" % timeout)
+    # MassEffectAndromeda.exe spawns the real game process and the stub
+    # exits, so a Popen handle is a false negative. Poll by image name.
+    import time
+    subprocess.Popen([str(exe)], cwd=str(exe.parent))
+    deadline = time.time() + timeout
+    alive = False
+    while time.time() < deadline:
+        probe = subprocess.run(
+            ["tasklist", "/fi", "imagename eq MassEffectAndromeda.exe",
+             "/fo", "csv", "/nh"],
+            capture_output=True, text=True)
+        if "MassEffectAndromeda.exe" in probe.stdout:
+            alive = True
+            break
+        time.sleep(5)
+    subprocess.run(["taskkill", "/im", "MassEffectAndromeda.exe", "/f"],
+                   capture_output=True)
+    if not alive:
+        print("boot FAIL: no MassEffectAndromeda.exe within %ds" % timeout)
         return 1
-    except subprocess.TimeoutExpired:
-        proc.terminate()
-        print("boot PASS: process alive past %ds with stack %s" % (timeout, stack))
-        return 1 if problems else 0
+    print("boot PASS: game process alive past %ds with stack %s" % (timeout, stack))
+    return 1 if problems else 0
 
 
 def main(argv=None):
