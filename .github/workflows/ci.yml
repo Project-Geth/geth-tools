@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ci-stub:
+    name: CI stub (G0)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stub check
+        run: echo "G0 CI stub green. Real build steps land in G1."
+      - name: Release pipeline stub
+        run: echo "Release pipeline - GitHub Releases first, Nexus manual until automation is proven."
